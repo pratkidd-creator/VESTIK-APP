@@ -104,6 +104,11 @@
       border-color: #7f1d1d;
       color: #fca5a5;
     }
+    button.filter-btn.active {
+      background: #ff2e55;
+      border-color: #ff2e55;
+      font-weight: bold;
+    }
     input, select, textarea {
       width: 100%;
       background: #1c1c1c;
@@ -127,6 +132,14 @@
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 12px;
+    }
+    .trend-item {
+      padding: 10px;
+      border-radius: 8px;
+      background: #1b1b1b;
+      margin-top: 8px;
+      cursor: pointer;
+      border: 1px solid #2b2b2b;
     }
     .user-row {
       display: flex;
@@ -197,54 +210,30 @@
     </div>
 
     <div id="home" class="panel active">
-      <div id="feedList">
-        <div class="feed-card">
-          <span class="tag">Habari za Mtaani</span>
-          <h3>Matukio ya Leo Mtaani</h3>
-          <div class="video-box">🎬 Video Fupi: Taarifa za haraka na matukio ya mtaani kwetu.</div>
-          <p style="font-size:13px;color:#ccc;">Karibu Ves Tik — video fupi za haraka na nyepesi kwa watumiaji wote.</p>
-          <div class="actions">
-            <button onclick="likeVideo(this)">Like (<span class="count">12</span>)</button>
-            <button onclick="addComment(this)">Maoni (<span class="ccount">2</span>)</button>
-            <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
-            <button class="danger" onclick="deletePost(this)">Futa</button>
-          </div>
-        </div>
-
-        <div class="feed-card">
-          <span class="tag">Vichekesho</span>
-          <h3>Kichekesho cha Mchana</h3>
-          <div class="video-box">😂 Video Fupi: Vichekesho vifupi vya kuchekesha jamii.</div>
-          <p style="font-size:13px;color:#ccc;">Cheka na marafiki bila kutumia data nyingi.</p>
-          <div class="actions">
-            <button onclick="likeVideo(this)">Like (<span class="count">28</span>)</button>
-            <button onclick="addComment(this)">Maoni (<span class="ccount">5</span>)</button>
-            <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
-            <button class="danger" onclick="deletePost(this)">Futa</button>
-          </div>
-        </div>
-
-        <div class="feed-card">
-          <span class="tag">Matukio ya Jamii</span>
-          <h3>Mikutano na Matukio ya Wiki</h3>
-          <div class="video-box">📢 Video Fupi: Matangazo na matukio ya kijamii yaliyo karibu.</div>
-          <p style="font-size:13px;color:#ccc;">Usikose kinachoendelea kwenye jamii yako.</p>
-          <div class="actions">
-            <button onclick="likeVideo(this)">Like (<span class="count">9</span>)</button>
-            <button onclick="addComment(this)">Maoni (<span class="ccount">1</span>)</button>
-            <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
-            <button class="danger" onclick="deletePost(this)">Futa</button>
-          </div>
-        </div>
+      <div class="actions" style="margin-top:0;margin-bottom:12px;">
+        <button class="filter-btn active" onclick="setFilter('Zote', this)">Zote</button>
+        <button class="filter-btn" onclick="setFilter('Habari za Mtaani', this)">Mtaani</button>
+        <button class="filter-btn" onclick="setFilter('Vichekesho', this)">Vichekesho</button>
+        <button class="filter-btn" onclick="setFilter('Matukio ya Jamii', this)">Matukio</button>
       </div>
+      <div id="feedList"></div>
     </div>
 
     <div id="discover" class="panel">
       <div class="card-box">
         <h3>Mienendo & Mada Zinazovuma</h3>
-        <p style="font-size:13px;color:#bbb;margin-top:8px;">🔥 #HabariZaMtaani — Inazungumzwa sana leo</p>
-        <p style="font-size:13px;color:#bbb;margin-top:6px;">😂 #Vichekesho — Video fupi zinazopendwa</p>
-        <p style="font-size:13px;color:#bbb;margin-top:6px;">📢 #MatukioYaJamii — Matukio ya wiki hii</p>
+        <div class="trend-item" onclick="filterFromTrend('Habari za Mtaani')">
+          <strong>🔥 #HabariZaMtaani</strong>
+          <p style="font-size:12px;color:#bbb;margin-top:4px;">Bonyeza kuona machapisho ya mtaani</p>
+        </div>
+        <div class="trend-item" onclick="filterFromTrend('Vichekesho')">
+          <strong>😂 #Vichekesho</strong>
+          <p style="font-size:12px;color:#bbb;margin-top:4px;">Bonyeza kuona video za vichekesho</p>
+        </div>
+        <div class="trend-item" onclick="filterFromTrend('Matukio ya Jamii')">
+          <strong>📢 #MatukioYaJamii</strong>
+          <p style="font-size:12px;color:#bbb;margin-top:4px;">Bonyeza kuona matukio ya jamii</p>
+        </div>
       </div>
     </div>
 
@@ -272,9 +261,9 @@
       <div class="card-box">
         <h3>Dashboard ya Mmiliki (Owner)</h3>
         <p style="font-size:13px;color:#bbb;margin-top:6px;">
-          Watumiaji: <strong id="activeUsers">2</strong> |
+          Watumiaji: <strong id="activeUsers">0</strong> |
           Wenye Tiki: <strong id="verifiedCount">0</strong> |
-          Machapisho: <strong id="totalPosts">3</strong>
+          Machapisho: <strong id="totalPosts">0</strong>
         </p>
       </div>
 
@@ -286,35 +275,7 @@
 
       <div class="card-box">
         <h4>Usimamizi wa Watumiaji & Tiki (Verification)</h4>
-        <div id="userList">
-          <div class="user-row">
-            <div class="user-meta">
-              <div>
-                <span class="uname">Amina Mtaani</span>
-                <span class="badge"></span>
-              </div>
-              <span class="status-pill">Hali: Hai</span>
-            </div>
-            <div class="actions">
-              <button onclick="toggleVerifyRow(this)">Weka Tiki</button>
-              <button onclick="toggleSuspendRow(this)">Sitisha</button>
-            </div>
-          </div>
-
-          <div class="user-row">
-            <div class="user-meta">
-              <div>
-                <span class="uname">Juma Vichekesho</span>
-                <span class="badge"></span>
-              </div>
-              <span class="status-pill">Hali: Hai</span>
-            </div>
-            <div class="actions">
-              <button onclick="toggleVerifyRow(this)">Weka Tiki</button>
-              <button onclick="toggleSuspendRow(this)">Sitisha</button>
-            </div>
-          </div>
-        </div>
+        <div id="userList"></div>
       </div>
     </div>
 
@@ -322,7 +283,11 @@
       <div class="card-box">
         <h3>Wasifu Wangu (Profile)</h3>
         <p style="font-size:13px;color:#bbb;margin-top:6px;">Mmiliki wa Ves Tik • Muundaji wa Maudhui</p>
-        <p style="font-size:12px;color:#888;margin-top:6px;">Hali ya mfumo: Awamu ya 2 (Dashboard ya Mmiliki)</p>
+        <p style="font-size:12px;color:#aaa;margin-top:6px;">Jumla ya machapisho hai: <strong id="profilePostsCount">0</strong></p>
+        <p style="font-size:12px;color:#888;margin-top:6px;">Hali ya mfumo: Awamu ya 3 (Imekamilika)</p>
+        <div class="actions">
+          <button class="danger" onclick="resetDemoData()">Weka Upya Data za Mwanzo</button>
+        </div>
       </div>
     </div>
   </div>
@@ -351,36 +316,169 @@
   </nav>
 
   <script>
+    const STORAGE_KEY = 'vestik_state_v3';
+    let currentFilter = 'Zote';
+
+    const defaultState = {
+      posts: [
+        {
+          id: 1,
+          category: 'Habari za Mtaani',
+          title: 'Matukio ya Leo Mtaani',
+          mediaLabel: '🎬 Video Fupi: Taarifa za haraka na matukio ya mtaani kwetu.',
+          desc: 'Karibu Ves Tik — video fupi za haraka na nyepesi kwa watumiaji wote.',
+          likes: 12,
+          comments: 2
+        },
+        {
+          id: 2,
+          category: 'Vichekesho',
+          title: 'Kichekesho cha Mchana',
+          mediaLabel: '😂 Video Fupi: Vichekesho vifupi vya kuchekesha jamii.',
+          desc: 'Cheka na marafiki bila kutumia data nyingi.',
+          likes: 28,
+          comments: 5
+        },
+        {
+          id: 3,
+          category: 'Matukio ya Jamii',
+          title: 'Mikutano na Matukio ya Wiki',
+          mediaLabel: '📢 Video Fupi: Matangazo na matukio ya kijamii yaliyo karibu.',
+          desc: 'Usikose kinachoendelea kwenye jamii yako.',
+          likes: 9,
+          comments: 1
+        }
+      ],
+      users: [
+        { id: 1, name: 'Amina Mtaani', verified: false, suspended: false },
+        { id: 2, name: 'Juma Vichekesho', verified: false, suspended: false }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.posts) || !Array.isArray(parsed.users)) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+        return parsed;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
     function openTab(tabId, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
-    function likeVideo(btn) {
-      const span = btn.querySelector('.count');
-      span.textContent = parseInt(span.textContent, 10) + 1;
+    function setFilter(category, btn) {
+      currentFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          if (
+            (category === 'Zote' && b.textContent.trim() === 'Zote') ||
+            (category === 'Habari za Mtaani' && b.textContent.trim() === 'Mtaani') ||
+            (category === 'Vichekesho' && b.textContent.trim() === 'Vichekesho') ||
+            (category === 'Matukio ya Jamii' && b.textContent.trim() === 'Matukio')
+          ) {
+            b.classList.add('active');
+          }
+        });
+      }
+      renderFeed();
     }
 
-    function addComment(btn) {
-      const span = btn.querySelector('.ccount');
-      span.textContent = parseInt(span.textContent, 10) + 1;
+    function filterFromTrend(category) {
+      const homeBtn = document.querySelectorAll('.nav-btn')[0];
+      openTab('home', homeBtn);
+      setFilter(category, null);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderFeed() {
+      const feedList = document.getElementById('feedList');
+      const filtered = currentFilter === 'Zote'
+        ? state.posts
+        : state.posts.filter(p => p.category === currentFilter);
+
+      if (filtered.length === 0) {
+        feedList.innerHTML = '<div class="card-box"><p style="font-size:13px;color:#bbb;">Hakuna chapisho kwenye kundi hili kwa sasa.</p></div>';
+      } else {
+        feedList.innerHTML = filtered.map(post => `
+          <div class="feed-card">
+            <span class="tag">${escapeHtml(post.category)}</span>
+            <h3>${escapeHtml(post.title)}</h3>
+            <div class="video-box">${escapeHtml(post.mediaLabel)}</div>
+            <p style="font-size:13px;color:#ccc;">${escapeHtml(post.desc)}</p>
+            <div class="actions">
+              <button onclick="likePost(${post.id})">Like (${post.likes})</button>
+              <button onclick="commentPost(${post.id})">Maoni (${post.comments})</button>
+              <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
+              <button class="danger" onclick="deletePost(${post.id})">Futa</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      updateCounts();
+    }
+
+    function updateCounts() {
+      const postCount = state.posts.length;
+      const totalPostsEl = document.getElementById('totalPosts');
+      const profilePostsEl = document.getElementById('profilePostsCount');
+      if (totalPostsEl) totalPostsEl.textContent = postCount;
+      if (profilePostsEl) profilePostsEl.textContent = postCount;
+
+      const verifiedCount = state.users.filter(u => u.verified).length;
+      const activeUsersEl = document.getElementById('activeUsers');
+      const verifiedCountEl = document.getElementById('verifiedCount');
+      if (activeUsersEl) activeUsersEl.textContent = state.users.length;
+      if (verifiedCountEl) verifiedCountEl.textContent = verifiedCount;
+    }
+
+    function likePost(id) {
+      const post = state.posts.find(p => p.id === id);
+      if (!post) return;
+      post.likes += 1;
+      saveState();
+      renderFeed();
+    }
+
+    function commentPost(id) {
+      const post = state.posts.find(p => p.id === id);
+      if (!post) return;
+      post.comments += 1;
+      saveState();
+      renderFeed();
       alert('Maoni yameongezwa!');
     }
 
-    function updatePostCount(delta) {
-      const postCountEl = document.getElementById('totalPosts');
-      const nextVal = Math.max(0, parseInt(postCountEl.textContent, 10) + delta);
-      postCountEl.textContent = nextVal;
-    }
-
-    function deletePost(btn) {
-      const card = btn.closest('.feed-card');
-      if (card) {
-        card.remove();
-        updatePostCount(-1);
-      }
+    function deletePost(id) {
+      state.posts = state.posts.filter(p => p.id !== id);
+      saveState();
+      renderFeed();
     }
 
     function createPost() {
@@ -393,70 +491,67 @@
         return;
       }
 
-      const feedList = document.getElementById('feedList');
-      const card = document.createElement('div');
-      card.className = 'feed-card';
-      card.innerHTML = `
-        <span class="tag">${cat}</span>
-        <h3>${title}</h3>
-        <div class="video-box">🎬 Chapisho Jipya: ${title}</div>
-        <p style="font-size:13px;color:#ccc;">${desc || 'Chapisho jipya kwenye Ves Tik.'}</p>
-        <div class="actions">
-          <button onclick="likeVideo(this)">Like (<span class="count">1</span>)</button>
-          <button onclick="addComment(this)">Maoni (<span class="ccount">0</span>)</button>
-          <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
-          <button class="danger" onclick="deletePost(this)">Futa</button>
-        </div>
-      `;
-      feedList.prepend(card);
+      const newPost = {
+        id: Date.now(),
+        category: cat,
+        title: title,
+        mediaLabel: '🎬 Chapisho Jipya: ' + title,
+        desc: desc || 'Chapisho jipya kwenye Ves Tik.',
+        likes: 1,
+        comments: 0
+      };
 
-      updatePostCount(1);
+      state.posts.unshift(newPost);
+      saveState();
 
       document.getElementById('postTitle').value = '';
       document.getElementById('postDesc').value = '';
 
       const homeBtn = document.querySelectorAll('.nav-btn')[0];
       openTab('home', homeBtn);
+      setFilter('Zote', null);
     }
 
-    function refreshUserStats() {
-      const rows = document.querySelectorAll('#userList .user-row');
-      let verified = 0;
-      rows.forEach(row => {
-        const badge = row.querySelector('.badge');
-        if (badge && badge.textContent.trim() === '✔') {
-          verified += 1;
-        }
-      });
-      document.getElementById('activeUsers').textContent = rows.length;
-      document.getElementById('verifiedCount').textContent = verified;
-    }
-
-    function toggleVerifyRow(btn) {
-      const row = btn.closest('.user-row');
-      const badge = row.querySelector('.badge');
-      if (badge.textContent === '✔') {
-        badge.textContent = '';
-        btn.textContent = 'Weka Tiki';
+    function renderUsers() {
+      const userList = document.getElementById('userList');
+      if (state.users.length === 0) {
+        userList.innerHTML = '<p style="font-size:13px;color:#bbb;">Hakuna watumiaji waliopo.</p>';
       } else {
-        badge.textContent = '✔';
-        btn.textContent = 'Ondoa Tiki';
+        userList.innerHTML = state.users.map(user => `
+          <div class="user-row">
+            <div class="user-meta">
+              <div>
+                <span class="uname">${escapeHtml(user.name)}</span>
+                <span class="badge">${user.verified ? '✔' : ''}</span>
+              </div>
+              <span class="status-pill ${user.suspended ? 'suspended' : ''}">
+                ${user.suspended ? 'Hali: Imesimamishwa' : 'Hali: Hai'}
+              </span>
+            </div>
+            <div class="actions">
+              <button onclick="toggleVerify(${user.id})">${user.verified ? 'Ondoa Tiki' : 'Weka Tiki'}</button>
+              <button onclick="toggleSuspend(${user.id})">${user.suspended ? 'Rejesha' : 'Sitisha'}</button>
+            </div>
+          </div>
+        `).join('');
       }
-      refreshUserStats();
+      updateCounts();
     }
 
-    function toggleSuspendRow(btn) {
-      const row = btn.closest('.user-row');
-      const statusEl = row.querySelector('.status-pill');
-      if (statusEl.classList.contains('suspended')) {
-        statusEl.classList.remove('suspended');
-        statusEl.textContent = 'Hali: Hai';
-        btn.textContent = 'Sitisha';
-      } else {
-        statusEl.classList.add('suspended');
-        statusEl.textContent = 'Hali: Imesimamishwa';
-        btn.textContent = 'Rejesha';
-      }
+    function toggleVerify(id) {
+      const user = state.users.find(u => u.id === id);
+      if (!user) return;
+      user.verified = !user.verified;
+      saveState();
+      renderUsers();
+    }
+
+    function toggleSuspend(id) {
+      const user = state.users.find(u => u.id === id);
+      if (!user) return;
+      user.suspended = !user.suspended;
+      saveState();
+      renderUsers();
     }
 
     function addUser() {
@@ -467,27 +562,30 @@
         return;
       }
 
-      const userList = document.getElementById('userList');
-      const row = document.createElement('div');
-      row.className = 'user-row';
-      row.innerHTML = `
-        <div class="user-meta">
-          <div>
-            <span class="uname">${name}</span>
-            <span class="badge"></span>
-          </div>
-          <span class="status-pill">Hali: Hai</span>
-        </div>
-        <div class="actions">
-         >weka tiki <button onclick="toggleVerifyRow(this)">Weka Tiki</button>
-        sitisha>button onclick="toggleSuspendRow(this)">Sitisha</button>
-        </div>
-      `;
-      userList.appendChild(row);
+      state.users.push({
+        id: Date.now(),
+        name: name,
+        verified: false,
+        suspended: false
+      });
+
+      saveState();
       input.value = '';
-      refreshUserStats();
+      renderUsers();
     }
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      currentFilter = 'Zote';
+      renderFeed();
+      renderUsers();
+      alert('Data za mwanzo zimerejeshwa.');
+    }
+
+    renderFeed();
+    renderUsers();
   </script>
 </body>
-  </html>
+          </html>
         
