@@ -24,7 +24,7 @@
       flex: 1;
       overflow-y: auto;
       padding: 16px;
-      padding-bottom: 75px;
+      padding-bottom: 78px;
     }
     .top-bar {
       display: flex;
@@ -69,7 +69,7 @@
     .video-box {
       background: #222;
       border-radius: 10px;
-      height: 220px;
+      height: 190px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -77,6 +77,7 @@
       padding: 12px;
       margin: 10px 0;
       color: #ddd;
+      font-size: 14px;
     }
     .actions {
       display: flex;
@@ -96,6 +97,17 @@
       background: #ff2e55;
       border-color: #ff2e55;
       font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: #1c1c1c;
+      color: #fff;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      font-size: 13px;
     }
     .panel {
       display: none;
@@ -167,15 +179,41 @@
 
     <!-- 1. HOME / FEED -->
     <div id="home" class="panel active">
-      <div class="feed-card">
-        <span class="tag">Habari za Mtaani</span>
-        <h3>Matukio ya Leo Mtaani</h3>
-        <div class="video-box">Eneo la Video Fupi (Habari za mtaani, vichekesho na matukio ya jamii)</div>
-        <p style="font-size:13px;color:#ccc;">Karibu Ves Tik — video fupi za haraka na nyepesi kwa watumiaji wote.</p>
-        <div class="actions">
-          <button onclick="likeVideo(this)">Like (<span class="count">12</span>)</button>
-          <button onclick="alert('Maoni yataongezwa kwenye hatua inayofuata.')">Maoni</button>
-          <button onclick="alert('Kiungo kimenakiliwa.')">Shiriki</button>
+      <div id="feedList">
+        <div class="feed-card">
+          <span class="tag">Habari za Mtaani</span>
+          <h3>Matukio ya Leo Mtaani</h3>
+          <div class="video-box">🎬 Video Fupi: Taarifa za haraka na matukio ya mtaani kwetu.</div>
+          <p style="font-size:13px;color:#ccc;">Karibu Ves Tik — video fupi za haraka na nyepesi kwa watumiaji wote.</p>
+          <div class="actions">
+            <button onclick="likeVideo(this)">Like (<span class="count">12</span>)</button>
+            <button onclick="addComment(this)">Maoni (<span class="ccount">2</span>)</button>
+            <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
+          </div>
+        </div>
+
+        <div class="feed-card">
+          <span class="tag">Vichekesho</span>
+          <h3>Kichekesho cha Mchana</h3>
+          <div class="video-box">😂 Video Fupi: Vichekesho vifupi vya kuchekesha jamii.</div>
+          <p style="font-size:13px;color:#ccc;">Cheka na marafiki bila kutumia data nyingi.</p>
+          <div class="actions">
+            <button onclick="likeVideo(this)">Like (<span class="count">28</span>)</button>
+            <button onclick="addComment(this)">Maoni (<span class="ccount">5</span>)</button>
+            <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
+          </div>
+        </div>
+
+        <div class="feed-card">
+          <span class="tag">Matukio ya Jamii</span>
+          <h3>Mikutano na Matukio ya Wiki</h3>
+          <div class="video-box">📢 Video Fupi: Matangazo na matukio ya kijamii yaliyo karibu.</div>
+          <p style="font-size:13px;color:#ccc;">Usikose kinachoendelea kwenye jamii yako.</p>
+          <div class="actions">
+            <button onclick="likeVideo(this)">Like (<span class="count">9</span>)</button>
+            <button onclick="addComment(this)">Maoni (<span class="ccount">1</span>)</button>
+            <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
+          </div>
         </div>
       </div>
     </div>
@@ -184,7 +222,9 @@
     <div id="discover" class="panel">
       <div class="card-box">
         <h3>Mienendo & Mada Zinazovuma</h3>
-        <p style="font-size:13px;color:#bbb;margin-top:6px;">#HabariZaMtaani • #Vichekesho • #MatukioYaJamii</p>
+        <p style="font-size:13px;color:#bbb;margin-top:8px;">🔥 #HabariZaMtaani — Inazungumzwa sana leo</p>
+        <p style="font-size:13px;color:#bbb;margin-top:6px;">😂 #Vichekesho — Video fupi zinazopendwa</p>
+        <p style="font-size:13px;color:#bbb;margin-top:6px;">📢 #MatukioYaJamii — Matukio ya wiki hii</p>
       </div>
     </div>
 
@@ -192,8 +232,20 @@
     <div id="create" class="panel">
       <div class="card-box">
         <h3>Chapisha Video au Taarifa</h3>
-        <p style="font-size:13px;color:#bbb;margin:8px 0;">Sehemu ya kupakia video fupi, habari za mtaani, vichekesho au matukio.</p>
-        <button class="primary" onclick="alert('Mfumo wa kupakia maudhui utaunganishwa kwenye hatua inayofuata.')">Chagua Video</button>
+        <label style="font-size:12px;color:#ccc;display:block;margin-top:10px;">Kundi</label>
+        <select id="postCategory">
+          <option value="Habari za Mtaani">Habari za Mtaani</option>
+          <option value="Vichekesho">Vichekesho</option>
+          <option value="Matukio ya Jamii">Matukio ya Jamii</option>
+        </select>
+
+        <label style="font-size:12px;color:#ccc;display:block;">Kichwa cha Chapisho</label>
+        <input id="postTitle" type="text" placeholder="Mfano: Tukio jipya mtaani" />
+
+        <label style="font-size:12px;color:#ccc;display:block;">Maelezo Mafupi</label>
+        <textarea id="postDesc" rows="3" placeholder="Andika maelezo mafupi ya video au taarifa..."></textarea>
+
+        <button class="primary" onclick="createPost()">Chapisha Sasa</button>
       </div>
     </div>
 
@@ -201,7 +253,7 @@
     <div id="dashboard" class="panel">
       <div class="card-box">
         <h3>Dashboard ya Mmiliki (Owner)</h3>
-        <p style="font-size:13px;color:#bbb;margin-top:6px;">Watumiaji hai: <strong>120</strong> | Video zilizopakiwa: <strong>45</strong></p>
+        <p style="font-size:13px;color:#bbb;margin-top:6px;">Watumiaji hai: <strong id="activeUsers">120</strong> | Machapisho: <strong id="totalPosts">3</strong></p>
       </div>
       <div class="card-box">
         <h4>Usimamizi wa Watumiaji & Tiki (Verification)</h4>
@@ -227,6 +279,7 @@
       <div class="card-box">
         <h3>Wasifu Wangu (Profile)</h3>
         <p style="font-size:13px;color:#bbb;margin-top:6px;">Mmiliki wa Ves Tik • Muundaji wa Maudhui</p>
+        <p style="font-size:12px;color:#888;margin-top:6px;">Hali ya mfumo: Toleo la maendeleo (Hatua ya 1)</p>
       </div>
     </div>
   </div>
@@ -266,6 +319,48 @@
     function likeVideo(btn) {
       const span = btn.querySelector('.count');
       span.textContent = parseInt(span.textContent, 10) + 1;
+    }
+
+    function addComment(btn) {
+      const span = btn.querySelector('.ccount');
+      span.textContent = parseInt(span.textContent, 10) + 1;
+      alert('Maoni yameongezwa!');
+    }
+
+    function createPost() {
+      const cat = document.getElementById('postCategory').value;
+      const title = document.getElementById('postTitle').value.trim();
+      const desc = document.getElementById('postDesc').value.trim();
+
+      if (!title) {
+        alert('Tafadhali weka kichwa cha chapisho.');
+        return;
+      }
+
+      const feedList = document.getElementById('feedList');
+      const card = document.createElement('div');
+      card.className = 'feed-card';
+      card.innerHTML = `
+        <span class="tag">${cat}</span>
+        <h3>${title}</h3>
+        <div class="video-box">🎬 Chapisho Jipya: ${title}</div>
+        <p style="font-size:13px;color:#ccc;">${desc || 'Chapisho jipya kwenye Ves Tik.'}</p>
+        <div class="actions">
+          <button onclick="likeVideo(this)">Like (<span class="count">1</span>)</button>
+          <button onclick="addComment(this)">Maoni (<span class="ccount">0</span>)</button>
+          <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
+        </div>
+      `;
+      feedList.prepend(card);
+
+      const postCountEl = document.getElementById('totalPosts');
+      postCountEl.textContent = parseInt(postCountEl.textContent, 10) + 1;
+
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postDesc').value = '';
+
+      const homeBtn = document.querySelectorAll('.nav-btn')[0];
+      openTab('home', homeBtn);
     }
 
     function toggleVerify(badgeId, btn) {
