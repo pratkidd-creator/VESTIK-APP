@@ -81,22 +81,28 @@
     }
     .actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       margin-top: 10px;
+      flex-wrap: wrap;
     }
     button {
       background: #262626;
       color: #fff;
       border: 1px solid #3a3a3a;
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12px;
     }
     button.primary {
       background: #ff2e55;
       border-color: #ff2e55;
       font-weight: bold;
+    }
+    button.danger {
+      background: #3b1118;
+      border-color: #7f1d1d;
+      color: #fca5a5;
     }
     input, select, textarea {
       width: 100%;
@@ -126,11 +132,24 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding: 10px 0;
       border-bottom: 1px solid #222;
     }
     .user-row:last-child {
       border-bottom: none;
+    }
+    .user-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .status-pill {
+      font-size: 11px;
+      color: #4ade80;
+    }
+    .status-pill.suspended {
+      color: #f87171;
     }
     .badge {
       color: #38bdf8;
@@ -177,7 +196,6 @@
       <span id="statusText" style="font-size:12px;color:#aaa;">Mtaa • Vichekesho • Matukio</span>
     </div>
 
-    <!-- 1. HOME / FEED -->
     <div id="home" class="panel active">
       <div id="feedList">
         <div class="feed-card">
@@ -189,6 +207,7 @@
             <button onclick="likeVideo(this)">Like (<span class="count">12</span>)</button>
             <button onclick="addComment(this)">Maoni (<span class="ccount">2</span>)</button>
             <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
+            <button class="danger" onclick="deletePost(this)">Futa</button>
           </div>
         </div>
 
@@ -201,6 +220,7 @@
             <button onclick="likeVideo(this)">Like (<span class="count">28</span>)</button>
             <button onclick="addComment(this)">Maoni (<span class="ccount">5</span>)</button>
             <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
+            <button class="danger" onclick="deletePost(this)">Futa</button>
           </div>
         </div>
 
@@ -213,12 +233,12 @@
             <button onclick="likeVideo(this)">Like (<span class="count">9</span>)</button>
             <button onclick="addComment(this)">Maoni (<span class="ccount">1</span>)</button>
             <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
+            <button class="danger" onclick="deletePost(this)">Futa</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 2. DISCOVER / TRENDS -->
     <div id="discover" class="panel">
       <div class="card-box">
         <h3>Mienendo & Mada Zinazovuma</h3>
@@ -228,7 +248,6 @@
       </div>
     </div>
 
-    <!-- 3. CREATE / POST -->
     <div id="create" class="panel">
       <div class="card-box">
         <h3>Chapisha Video au Taarifa</h3>
@@ -249,42 +268,65 @@
       </div>
     </div>
 
-    <!-- 4. OWNER DASHBOARD -->
     <div id="dashboard" class="panel">
       <div class="card-box">
         <h3>Dashboard ya Mmiliki (Owner)</h3>
-        <p style="font-size:13px;color:#bbb;margin-top:6px;">Watumiaji hai: <strong id="activeUsers">120</strong> | Machapisho: <strong id="totalPosts">3</strong></p>
+        <p style="font-size:13px;color:#bbb;margin-top:6px;">
+          Watumiaji: <strong id="activeUsers">2</strong> |
+          Wenye Tiki: <strong id="verifiedCount">0</strong> |
+          Machapisho: <strong id="totalPosts">3</strong>
+        </p>
       </div>
+
+      <div class="card-box">
+        <h4>Ongeza Mtumiaji Mpya</h4>
+        <input id="newUserName" type="text" placeholder="Jina la mtumiaji (mfano: Asha Habari)" />
+        <button class="primary" onclick="addUser()">Ongeza Mtumiaji</button>
+      </div>
+
       <div class="card-box">
         <h4>Usimamizi wa Watumiaji & Tiki (Verification)</h4>
-        <div class="user-row">
-          <div>
-            <span>Amina Mtaani</span>
-            <span class="badge" id="badge-amina"></span>
+        <div id="userList">
+          <div class="user-row">
+            <div class="user-meta">
+              <div>
+                <span class="uname">Amina Mtaani</span>
+                <span class="badge"></span>
+              </div>
+              <span class="status-pill">Hali: Hai</span>
+            </div>
+            <div class="actions">
+              <button onclick="toggleVerifyRow(this)">Weka Tiki</button>
+              <button onclick="toggleSuspendRow(this)">Sitisha</button>
+            </div>
           </div>
-          <button onclick="toggleVerify('badge-amina', this)">Weka Tiki</button>
-        </div>
-        <div class="user-row">
-          <div>
-            <span>Juma Vichekesho</span>
-            <span class="badge" id="badge-juma"></span>
+
+          <div class="user-row">
+            <div class="user-meta">
+              <div>
+                <span class="uname">Juma Vichekesho</span>
+                <span class="badge"></span>
+              </div>
+              <span class="status-pill">Hali: Hai</span>
+            </div>
+            <div class="actions">
+              <button onclick="toggleVerifyRow(this)">Weka Tiki</button>
+              <button onclick="toggleSuspendRow(this)">Sitisha</button>
+            </div>
           </div>
-          <button onclick="toggleVerify('badge-juma', this)">Weka Tiki</button>
         </div>
       </div>
     </div>
 
-    <!-- 5. PROFILE -->
     <div id="profile" class="panel">
       <div class="card-box">
         <h3>Wasifu Wangu (Profile)</h3>
         <p style="font-size:13px;color:#bbb;margin-top:6px;">Mmiliki wa Ves Tik • Muundaji wa Maudhui</p>
-        <p style="font-size:12px;color:#888;margin-top:6px;">Hali ya mfumo: Toleo la maendeleo (Hatua ya 1)</p>
+        <p style="font-size:12px;color:#888;margin-top:6px;">Hali ya mfumo: Awamu ya 2 (Dashboard ya Mmiliki)</p>
       </div>
     </div>
   </div>
 
-  <!-- MENYU TANO ZA CHINI -->
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="openTab('home', this)">
       <span>🏠</span>
@@ -327,6 +369,20 @@
       alert('Maoni yameongezwa!');
     }
 
+    function updatePostCount(delta) {
+      const postCountEl = document.getElementById('totalPosts');
+      const nextVal = Math.max(0, parseInt(postCountEl.textContent, 10) + delta);
+      postCountEl.textContent = nextVal;
+    }
+
+    function deletePost(btn) {
+      const card = btn.closest('.feed-card');
+      if (card) {
+        card.remove();
+        updatePostCount(-1);
+      }
+    }
+
     function createPost() {
       const cat = document.getElementById('postCategory').value;
       const title = document.getElementById('postTitle').value.trim();
@@ -349,12 +405,12 @@
           <button onclick="likeVideo(this)">Like (<span class="count">1</span>)</button>
           <button onclick="addComment(this)">Maoni (<span class="ccount">0</span>)</button>
           <button onclick="alert('Chapisho limeshirikiwa!')">Shiriki</button>
+          <button class="danger" onclick="deletePost(this)">Futa</button>
         </div>
       `;
       feedList.prepend(card);
 
-      const postCountEl = document.getElementById('totalPosts');
-      postCountEl.textContent = parseInt(postCountEl.textContent, 10) + 1;
+      updatePostCount(1);
 
       document.getElementById('postTitle').value = '';
       document.getElementById('postDesc').value = '';
@@ -363,8 +419,22 @@
       openTab('home', homeBtn);
     }
 
-    function toggleVerify(badgeId, btn) {
-      const badge = document.getElementById(badgeId);
+    function refreshUserStats() {
+      const rows = document.querySelectorAll('#userList .user-row');
+      let verified = 0;
+      rows.forEach(row => {
+        const badge = row.querySelector('.badge');
+        if (badge && badge.textContent.trim() === '✔') {
+          verified += 1;
+        }
+      });
+      document.getElementById('activeUsers').textContent = rows.length;
+      document.getElementById('verifiedCount').textContent = verified;
+    }
+
+    function toggleVerifyRow(btn) {
+      const row = btn.closest('.user-row');
+      const badge = row.querySelector('.badge');
       if (badge.textContent === '✔') {
         badge.textContent = '';
         btn.textContent = 'Weka Tiki';
@@ -372,8 +442,52 @@
         badge.textContent = '✔';
         btn.textContent = 'Ondoa Tiki';
       }
+      refreshUserStats();
+    }
+
+    function toggleSuspendRow(btn) {
+      const row = btn.closest('.user-row');
+      const statusEl = row.querySelector('.status-pill');
+      if (statusEl.classList.contains('suspended')) {
+        statusEl.classList.remove('suspended');
+        statusEl.textContent = 'Hali: Hai';
+        btn.textContent = 'Sitisha';
+      } else {
+        statusEl.classList.add('suspended');
+        statusEl.textContent = 'Hali: Imesimamishwa';
+        btn.textContent = 'Rejesha';
+      }
+    }
+
+    function addUser() {
+      const input = document.getElementById('newUserName');
+      const name = input.value.trim();
+      if (!name) {
+        alert('Tafadhali weka jina la mtumiaji.');
+        return;
+      }
+
+      const userList = document.getElementById('userList');
+      const row = document.createElement('div');
+      row.className = 'user-row';
+      row.innerHTML = `
+        <div class="user-meta">
+          <div>
+            <span class="uname">${name}</span>
+            <span class="badge"></span>
+          </div>
+          <span class="status-pill">Hali: Hai</span>
+        </div>
+        <div class="actions">
+         >weka tiki <button onclick="toggleVerifyRow(this)">Weka Tiki</button>
+        sitisha>button onclick="toggleSuspendRow(this)">Sitisha</button>
+        </div>
+      `;
+      userList.appendChild(row);
+      input.value = '';
+      refreshUserStats();
     }
   </script>
 </body>
   </html>
-  
+        
